@@ -1,0 +1,70 @@
+AWSTemplateFormatVersion: '2010-09-09'
+Description: IAM users and groups demonstrating S3 and EC2 support permissions
+
+Resources:
+  S3SupportGroup:
+    Type: AWS::IAM::Group
+    Properties:
+      GroupName: S3-Support
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonS3ReadOnlyAccess
+
+  EC2SupportGroup:
+    Type: AWS::IAM::Group
+    Properties:
+      GroupName: EC2-Support
+      ManagedPolicyArns:
+        - arn:aws:iam::aws:policy/AmazonEC2ReadOnlyAccess
+
+  EC2AdminGroup:
+    Type: AWS::IAM::Group
+    Properties:
+      GroupName: EC2-Admin
+      Policies:
+        - PolicyName: EC2ViewStartStop
+          PolicyDocument:
+            Version: '2012-10-17'
+            Statement:
+              - Sid: ViewEC2Instances
+                Effect: Allow
+                Action:
+                  - ec2:Describe*
+                Resource: '*'
+              - Sid: StartAndStopEC2Instances
+                Effect: Allow
+                Action:
+                  - ec2:StartInstances
+                  - ec2:StopInstances
+                Resource: '*'
+
+  User1:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: user-1
+      Groups:
+        - !Ref S3SupportGroup
+
+  User2:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: user-2
+      Groups:
+        - !Ref EC2SupportGroup
+
+  User3:
+    Type: AWS::IAM::User
+    Properties:
+      UserName: user-3
+      Groups:
+        - !Ref EC2AdminGroup
+
+Outputs:
+  S3SupportUser:
+    Description: S3 read-only support user
+    Value: !Ref User1
+  EC2SupportUser:
+    Description: EC2 read-only support user
+    Value: !Ref User2
+  EC2AdminUser:
+    Description: EC2 view, start, and stop administrator user
+    Value: !Ref User3
